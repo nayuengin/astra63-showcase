@@ -1,0 +1,61 @@
+@font-face{font-family:Garamond;src:url(../assets/cormorant-garamond.woff2)}
+html{scroll-behavior:smooth}
+body{background:#f7f0e3;color:#371c0f;--p:5vw}
+.hero{position:relative;isolation:isolate;height:100svh;color:#fffaed;overflow:hidden}
+.studio,.studio:after{position:absolute;inset:0}
+.studio{z-index:-1;transition:filter .65s;background:
+linear-gradient(118deg,#1b0804a8 1%,#3d14077d 41%,transparent 55%),
+linear-gradient(124deg,transparent 5%,#32150499 25%,transparent 43%,#ffca7f99 61%,#5920094d 63%,#2a0a04a8 95%),
+radial-gradient(ellipse at 75% 55%,#f5ac57,#a45020 51%,#4a1709)}
+.studio:after{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.89' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23n)' d='M0 0H180V180H0Z'/%3E%3C/svg%3E");opacity:.28;mix-blend-mode:overlay}
+.table{position:absolute;inset:75% 0 0;background:linear-gradient(109deg,#281008b5,#963d0a80 31%,#ffbf65a3 51%,#e0974a66 76%,#3c170c65),linear-gradient(#a2562f88,#713011);box-shadow:0 -5px 18px #60251020}
+.still{position:absolute;height:min(66svh,58vw);aspect-ratio:400/604;bottom:15%;left:69%;transform:translateX(-50%)}
+#bottle{width:100%;position:relative;filter:drop-shadow(8px 7px 3px #3b140778)}
+.shadow{position:absolute;left:5%;top:91%;width:260%;height:11%;border-radius:50%;background:linear-gradient(90deg,#230c00 23%,#170a03bd 53%,transparent);filter:blur(9px);transform:rotate(4deg);transform-origin:left}
+.shadow:after{content:'';position:absolute;width:58%;height:100%;inset:10% -3% auto 12%;border-radius:50%;background:radial-gradient(ellipse at 28% 40%,#ffef96 4%,#ff9c08 19%,#ffa40055 39%,transparent 66%);transform:rotate(2deg)}
+header,footer{display:flex;justify-content:space-between;align-items:center;padding:4vh var(--p);font-size:15px}
+.mark{font:400 clamp(28px,3.4vw,68px)/1 Garamond,serif;letter-spacing:.2em}
+header .mark{position:absolute;left:50%;transform:translateX(-50%)}
+article{position:absolute;top:50%;left:10%;transform:translateY(-50%)}
+.eyebrow{font:500 clamp(10px,.83vw,15px) DM;letter-spacing:.22em;text-transform:uppercase}
+h1,h2{font:400 min(10vw,16svh)/.89 Garamond,serif;letter-spacing:-.06em;margin:4vh 0 7vh}
+i{font:italic .83em/1 Bodoni,serif}
+.discover{display:inline-flex;gap:36px;border-bottom:1px solid;padding-bottom:10px;font-size:16px}
+.discover span{transition:transform .2s}
+.discover:hover span{transform:translateY(6px)}
+nav{display:flex;gap:20px;align-items:center;position:absolute;bottom:5vh;right:var(--p);font-size:13px;letter-spacing:.15em}
+button{width:42px;height:42px;border-radius:50%;border:1px solid #fff9;font-size:20px;transition:.3s}
+button:hover{background:#fff;color:#39170a}
+#notes,#collection{padding:16vh 10vw}
+#notes{display:grid;grid-template-columns:1fr 1fr;gap:10%}
+h2{font-size:7vw;line-height:1.1;margin:3vh 0}
+#story{font:400 clamp(26px,2.3vw,42px)/1.25 Garamond,serif;letter-spacing:-.02em;text-wrap:pretty}
+dl{display:grid;grid-template-columns:auto 1fr;margin:6vh 0 0}
+dt,dd{padding:1em 0;border-top:1px solid #371c0f45;margin:0}
+dt{opacity:.7}dd{text-align:right}
+#collection{background:#301810;color:#f9edda}
+#collection div{margin-top:7vh}
+#collection a{display:flex;align-items:center;gap:6vw;border-top:1px solid #f9edda55;font:4vw Garamond,serif;padding:3vh 0;letter-spacing:-.05em}
+#collection a:last-child{border-bottom:1px solid #f9edda55}
+#collection a span:last-child{margin-left:auto;font:24px DM;transition:transform .2s}
+#collection a:hover span:last-child{transform:translate(7px,-7px)}
+@media(max-aspect-ratio:4/5){
+ .still{height:min(51svh,104vw);bottom:18%;left:50%}
+ .table{top:74%}
+ .studio{background:linear-gradient(125deg,#250b04db,#782e09b5 42%,#e8a355b8 58%,#85350480 61%,#431206),#962f0d}
+ header{font-size:12px}
+ header .mark{font-size:26px;letter-spacing:.13em}
+ article{left:0;top:14.5%;width:100%;transform:none;text-align:center;position:static}
+ h1,.hero .eyebrow,.discover{position:absolute}
+ .hero .eyebrow,h1{width:100%;top:15%;left:0}
+ h1{top:19%;font-size:13vw;margin:0;white-space:nowrap}
+ h1 br{display:none}
+ h1 i{margin-left:.29em}
+ .discover{bottom:6%;left:var(--p);gap:13px;font-size:13px}
+ nav{gap:9px;font-size:11px}
+ button{width:37px;height:37px}
+ #notes,#collection{display:block;padding:11vh 7vw}
+ h2{font-size:13vw;margin:2vh 0 5vh}
+ #collection a{font-size:8vw}
+ #collection a span:last-child{font-size:20px}
+}
