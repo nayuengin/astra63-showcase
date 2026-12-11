@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After the Storm — A sea tale</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+body{background:#081929;color:#fff6df;height:520vh;--pad:4vw}
+main{position:fixed;inset:0;overflow:hidden;isolation:isolate}
+canvas{position:absolute;inset:0;z-index:-2;width:100%;height:100%}
+main:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05131e99,transparent 68%),linear-gradient(#05152155,transparent 25%,transparent 70%,#03122177);z-index:-1}
+header,footer{position:absolute;inset:3.5vh var(--pad) auto;display:flex;justify-content:space-between;align-items:center}
+header svg{position:absolute;left:50%;transform:translateX(-50%)}
+footer{top:auto;bottom:5vh;gap:24px}
+footer div{height:1px;background:#fff5;flex:1}
+footer i{display:block;height:1px;background:currentColor}
+article{position:absolute;left:8vw;top:48%;transform:translateY(-50%);width:44vw;text-shadow:0 2px 28px #0007}
+h1{font:400 min(8.2vw,14vh)/1.01 Bodoni,serif;letter-spacing:-.055em;margin:3.5vh 0}
+h1 em{font-size:.74em}
+article span{letter-spacing:.2em!important}
+article p{line-height:1.55;font-size:clamp(15px,1.25vw,22px);max-width:22em;text-wrap:pretty}
+nav{position:absolute;right:calc(var(--pad) - 12px);top:50%;transform:translateY(-50%)}
+nav button{filter:drop-shadow(0 1px 3px #001321);display:grid;place-items:center;width:42px;height:48px}
+nav button:after{content:"";width:6px;height:6px;transform:rotate(45deg);border:1px solid}
+nav button[aria-current=true]:after,nav button:hover:after{background:currentColor;outline:1px solid;outline-offset:5px}
+@media(orientation:portrait){
+ body{--pad:6vw}
+ article{top:auto;bottom:14vh;width:83vw;transform:none;left:var(--pad)}
+ h1{font-size:min(12vw,7vh);margin:1.3vh 0}
+ h1 br{display:none}article p{font-size:min(4vw,2.05vh)}
+ main:before{background:linear-gradient(#08152388,transparent 20%,transparent 44%,#041625cc 75%,#041625)}
+ nav{top:38%}
+}
+</style>
+<main>
+<canvas role="img" aria-label="A tall ship travelling through a thunderstorm into the sunrise"></canvas>
+<header class="mono"><a class="back" href="../index.html">Index</a>
+<svg width="44" height="56" viewBox="-25 -30 50 60" fill="none" stroke="currentColor" aria-hidden="true">
+<circle r="17"/><circle r="20" stroke-dasharray="1 4.236"/><path d="M0-27 4-4 23 0 4 4 0 27-4 4-23 0-4-4Z"/><path d="M0-27 0 0-4-4ZM0 27V0L4 4Z" fill="currentColor"/></svg>
+<span>A sea tale</span></header>
+<article><span class="mono"></span><h1></h1><p></p></article>
+<nav aria-label="Chapters"></nav>
+<footer class="mono"><button class="mono" id="advance"></button><div><i></i></div><span></span></footer>
+</main>
+<script src="voyage.js"></script>
+</html>
