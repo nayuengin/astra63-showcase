@@ -5,7 +5,7 @@ const buttons=[...document.querySelectorAll('nav button')];
 const pause=document.querySelector('#pause');
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let clock=0,last=0,strength=0,pressed=false,active=0;
-let mx=0,my=0;
+let mx=0,my=0,pull=0,dirty=true;
 const weights=[1,0,0];
 function select(i){
   active=i;
@@ -70,19 +70,23 @@ void main(){
   helix.xy=rot(.24+.16*sin(t))*helix.xy;
   vec3 p=ribbon*form.x+orbit*form.y+helix*form.z;
   p.xy+=(vec2(rand(id+1.),rand(id+2.))-.5)*(.023+.52*dust);
-  p.xy*=min(size.x*.36,size.y*.428)*(1.+.24*p.z);
+  p.xy*=min(size.x*.36,size.y*.4)*(1.+.24*p.z);
   vec2 center=size*vec2(.5,size.x<760.?.58:.5);
   vec2 d=p.xy+center-touch.xy;
   float l=length(d)/min(size.x,size.y);
   float force=touch.z*exp(-l*l*29.);
   p.xy+=rot(.74*force)*d*force*1.5;
   gl_Position=vec4((p.xy+center)*2./size-1.,0.,1.);
-  gl_PointSize=max(1.,(1.48+.88*p.z+1.94*pow(b,17.)+dust*1.4)*scale);
+  float diameter=(1.48+.88*p.z+1.94*pow(b,17.)+dust*1.4)*scale;
+  gl_PointSize=max(1.8,diameter+.8);
   float heat=.5+.5*sin(x+v*1.3+t*.71);
   vec3 blue=mix(vec3(.018,.14,1.),vec3(.03,.88,1.),1.-smoothstep(.08,.44,heat));
   vec3 col=mix(blue,vec3(1.,.04,.51),smoothstep(.46,.97,heat));
   col=mix(col,vec3(.94,.95,1.),.1+.18*pow(b,7.)+.45*force);
   tint=vec4(col,(.245+.5*b)*(.73+.48*p.z)*(.7+.3*sin(11.*x+t+strand*3.)));
+  // Keep subpixel sparks visible between pixel centres without burning out the folds.
+  float energy=diameter/gl_PointSize;
+  tint.a*=energy*energy*smoothstep(.02,.14,.5-abs(p.y/size.y));
 }`);
 shader(gl.FRAGMENT_SHADER,`
 in vec4 tint;
@@ -90,7 +94,7 @@ out vec4 color;
 void main(){
   vec2 pt=gl_PointCoord*2.-1.;
   float d=dot(pt,pt);
-  color=vec4(tint.rgb,tint.a*(1.-smoothstep(.16,1.,d)));
+  color=vec4(tint.rgb,tint.a*(1.-smoothstep(.04,1.,d)));
 }`);
 gl.linkProgram(program);
 if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
@@ -100,7 +104,8 @@ const [time,scale,size,touch,form]=['time','scale','size','touch','form'].map(lo
 gl.enable(gl.BLEND);
 gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ZERO,gl.ONE);
 function resize(){
-  const dpr=Math.min(devicePixelRatio,2);
+  dirty=true;
+  const dpr=Math.min(Math.max(1.5,devicePixelRatio),2,3200/innerWidth,2400/innerHeight);
   canvas.width=innerWidth*dpr;
   canvas.height=innerHeight*dpr;
   gl.viewport(0,0,canvas.width,canvas.height);
@@ -112,14 +117,17 @@ addEventListener('resize',resize);
 requestAnimationFrame(function draw(now){
   const dt=(now-last)/1000;
   last=now;
+  requestAnimationFrame(draw);
+  if(paused&&!dirty&&strength<.0001&&pull<.0001&&weights[active]>.99999)return;
+  dirty=false;
   if(!paused)clock+=Math.min(dt,.12);
+  pull+=(strength-pull)*(1-Math.exp(-dt*22));
   if(!pressed)strength*=Math.exp(-dt*3.6);
   weights.forEach((w,i)=>weights[i]=w+((i===active?1:0)-w)*(1-Math.exp(-dt*4)));
   gl.uniform1f(time,clock);
-  gl.uniform3f(touch,mx,innerHeight-my,strength);
+  gl.uniform3f(touch,mx,innerHeight-my,pull);
   gl.uniform3fv(form,weights);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.POINTS,0,128000);
-  requestAnimationFrame(draw);
 });
 }

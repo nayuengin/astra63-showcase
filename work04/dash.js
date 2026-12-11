@@ -12,12 +12,13 @@ function sprite(rows){
   }));
   return img;
 }
-const bunny=sprite([
+const body=[
  '       xx   xx','      xoox xoox','      xopx xopx','      xopx xopx',
- '      xopxxopox','       xoooooox','      xoooooooox','     xoooooooooox',
- '     xooooooxooxx','  xx xoooooppooox',' xooxxooooooooox',' xoobooooobbxxx',
- '  xxbbooooox','   xbooooxxox','    xooox  x','     xxx'
-]);
+ '      xbpxxopox','       xbooooox','      xoooooooox',
+ '     xboooooxoox','     xooooooxooxx','  xx xoooooppooox',' xooxxbooooooobx',' xobbooooobbbxx'
+];
+const bunny=sprite([...body,'  xxbbooooox','   xbooooxxox','    xobbx  x','     xxx']);
+const stride=sprite([...body,'  xxbooooooox','  xoboobbxoox','  xooxxxx xx','   xx']);
 const carrot=sprite(['       x  x','      xlxxlx','      xlgllx','    xxggxxx','   xyyarxglx','  xaararrxx','  xyaarrx',' xaarrrx',' xaarrx','xaarxx','xrxx','xx']);
 const hedgehog=sprite(['     x    x','    xvx xxvx  x',' x  xvvxvvvx xvx',' xvxvvvvvvvvxvx',' xvvvvvvvvvvvvx','  xvvvvdvvdvvvx',' xxxxxddddddvvvx','xoooxoxddddddxxx','xxoooooxddddddx','  xboobbdxxxxxx','   xxxxxxx  xx']);
 let w,h,ground,hero,sky;
@@ -35,9 +36,12 @@ function paint(img,x,y,scale=1){
   c.drawImage(img,round(x),round(y),img.width*scale,img.height*scale);
 }
 function resize(){
-  const unit=Math.min(innerHeight/214,innerWidth/210);
-  w=canvas.width=round(innerWidth/unit);
-  h=canvas.height=round(innerHeight/unit);
+  // Snap the world grid to whole display pixels and clip the spare edge.
+  const unit=Math.max(1,round(Math.min(innerHeight/214,innerWidth/210)*devicePixelRatio))/devicePixelRatio;
+  w=canvas.width=Math.ceil(innerWidth/unit);
+  h=canvas.height=Math.ceil(innerHeight/unit);
+  canvas.style.width=w*unit+'px';
+  canvas.style.height=h*unit+'px';
   ground=round(h*.762);
   hero=round(w*.235);
   c.imageSmoothingEnabled=false;
@@ -62,7 +66,8 @@ function scenery(offset,t){
     for(let layer=0;layer<2;layer++){
       const color=layer?'#fffdeb':'#cdeffd',cy=y-4*layer;
       for(const [u,v,r] of [[0,0,9],[14,-6,13],[29,0,8]])disc(x+u,cy+v,r,color);
-      rect(x-13,cy,63,5,color);
+      rect(x-10,cy,50,5,color);
+      rect(x-14,cy+2,58,2,color);
     }
   }
   for(let layer=0;layer<3;layer++){
@@ -96,7 +101,13 @@ function scenery(offset,t){
     rect(x,ground,20,6,'#86d839');rect(x,ground,20,2,'#e7ff6e');
     rect(x+2,ground+2,4,1,'#bbff4c');
   }
-  for(let i=0;i<w/31+1;i++)flower(i*31-offset%31,ground-6,i%2?'#fffce8':'#ff9eac');
+  for(let i=0;i<w/31+1;i++){
+    const patch=i+floor(offset/31);
+    const x=i*31-offset%31;
+    flower(x,ground-6,patch%2?'#fffce8':'#ff9eac');
+    rect(x+8,ground-2,2,2,'#86d839');rect(x+10,ground-3,1,3,'#c4ef52');
+    rect(x+19,ground-1,3,1,'#e7ff6e');
+  }
 }
 let state='ready',distance=0,height=0,vy=0,bonus=0,best=0,obstacles=[],sparks=[];
 function score(n){return String(n).padStart(4,'0')}
@@ -131,7 +142,7 @@ function tick(dt){
       best=Math.max(best,bonus+floor(distance/6));
       $('#best').textContent=score(best);
       $('h1').innerHTML='GAME<span>OVER</span>';
-      $('#action').textContent='▶ RETRY';
+      $('#action').textContent='RETRY';
       $('section').hidden=false;
       $('footer').textContent='SCORE '+score(bonus+floor(distance/6));
     }
@@ -158,7 +169,7 @@ function draw(ms){
   scenery(idle?t*12:distance,t);
   if(idle){
     const x=w*.5-18;
-    rect(x+1,ground-2,33,2,'#24794b');
+    rect(x+4,ground,26,1,'#459250');rect(x+8,ground-1,18,1,'#24794b');
     paint(bunny,x,ground-33+sin(t*5)*1.4,2);
     for(const side of [-1,1]){
       paint(carrot,w*.5+side*55-6,ground-27+3*sin(t*3+side));
@@ -170,8 +181,10 @@ function draw(ms){
       paint(hedgehog,o.x-8,ground-11);
       if(o.food)paint(carrot,o.x-6,ground-49+sin(t*5)*2);
     }
-    rect(hero-8,ground-1,16,2,'#24864c');
-    paint(bunny,hero-9,ground-16-height-(height>0?0:Math.abs(sin(distance*.2))*2));
+    const shadow=8-round(height/10);
+    rect(hero-shadow,ground,shadow*2,1,'#24864c');
+    const step=state==='run'&&height===0&&floor(distance/10)%2;
+    paint(step?stride:bunny,hero-9,ground-16-height-step);
     for(const s of sparks)rect(s.x,s.y,2,2,'#fff79b');
   }
   requestAnimationFrame(draw);

@@ -3,6 +3,8 @@ const $=s=>document.querySelector(s);
 const play=$('#play'),voice=$('#voice'),seek=$('input');
 const canvas=$('canvas'),c=canvas.getContext('2d');
 const freq=new Uint8Array(512);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let preview=0;
 let audio,analyser,gain,song,source,start=0,sound=false,playing=false;
 function icon(d){return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+d+'"/></svg>'}
 function labels(){
@@ -53,7 +55,7 @@ voice.onclick=()=>{
 seek.oninput=()=>cue(Number(seek.value));
 labels();
 function resize(){
-  const scale=Math.min(devicePixelRatio,2);
+  const scale=Math.min(2,Math.max(devicePixelRatio,1.5),3200/innerWidth,2400/innerHeight);
   canvas.width=innerWidth*scale;canvas.height=innerHeight*scale;
   c.setTransform(scale,0,0,scale,0,0);
 }
@@ -66,18 +68,21 @@ function band(a,b){
   return value/(b-a)/255;
 }
 function frame(ms){
-  const t=audio?(audio.currentTime-start)%60:ms*.0006;
+  if(!source&&!reduced)preview=ms*.0006;
+  const elapsed=source?audio.currentTime-start:0;
+  const t=preview+elapsed;
   if(source){
+    const position=elapsed%60;
     analyser.getByteFrequencyData(freq);
-    $('time').textContent='00:'+String(Math.floor(t)).padStart(2,'0');
-    seek.value=t;
-    seek.style.setProperty('--fill',t/60*100+'%');
+    $('time').textContent='00:'+String(Math.floor(position)).padStart(2,'0');
+    seek.value=position;
+    seek.style.setProperty('--fill',position/60*100+'%');
   }
   const bass=source?band(1,5):.47+.21*sin(t*2);
   const mid=source?band(6,33):.38+.18*cos(t*1.5);
   const treble=source?band(60,225):.2;
   const w=innerWidth,h=innerHeight;
-  const R=Math.min(w*.415,h*.297);
+  const R=Math.min(w*.415,h*.287);
   c.clearRect(0,0,w,h);
   c.save();
   c.translate(w/2,h*(w<721?.433:.455));
@@ -87,11 +92,12 @@ function frame(ms){
   for(let i=0;i<180;i++){
     c.rotate(PI/90);
     c.fillStyle=i%15?'#ffad7a77':'#ffe6ce';
-    c.fillRect(R*1.13,0,i%15?2:8,1);
+    c.fillRect(R*1.13,-.6,i%15?2.5:8,1.2);
   }
   c.globalCompositeOperation='lighter';
   const petal=.072+.123*bass;
   c.lineWidth=Math.max(.65,R/382);
+  c.lineJoin='round';
   for(let j=0;j<82;j++){
     const u=j/81;
     c.beginPath();
@@ -110,7 +116,7 @@ function frame(ms){
   for(let i=0;i<180;i++){
     const level=source?freq[Math.round(2+Math.abs(90-i)*1.5)]/255:.27+.14*sin(i*.32+t*2);
     c.fillStyle='#ffd49d9a';
-    c.fillRect(R*1.115,0,-R*(.01+.12*level),1.1);
+    c.fillRect(R*1.115,-.6,-R*(.01+.12*level),1.2);
     c.rotate(PI/90);
   }
   c.restore();

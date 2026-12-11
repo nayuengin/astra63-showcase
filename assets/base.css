@@ -15,5 +15,6 @@ svg,canvas{display:block}
 .back{display:inline-flex;align-items:center;gap:10px;min-height:40px}
 .back:before{content:"";width:20px;height:14px;display:block;background:currentColor;clip-path:polygon(0 50%,34% 0,40% 7%,14% 45%,100% 45%,100% 55%,14% 55%,40% 93%,34% 100%);transition:transform .25s}
 .back:hover:before{transform:translateX(-4px)}
+@media(min-width:1300px){.mono{font-size:14px}}
 @media(max-width:650px){.mono{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}}

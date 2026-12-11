@@ -8,8 +8,8 @@ if(!context){
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.1,100);
 const renderer=new THREE.WebGLRenderer({canvas,context,alpha:true,antialias:true});
 const exhibits=[
-  ['Trefoil',new THREE.TorusKnotGeometry(1,.43,320,60,2,3)],
-  ['Cinquefoil',new THREE.TorusKnotGeometry(1,.267,420,48,2,5)],
+  ['Trefoil',new THREE.TorusKnotGeometry(1,.43,432,96,2,3)],
+  ['Cinquefoil',new THREE.TorusKnotGeometry(1,.267,560,72,2,5)],
   ['Dodecahedron',new THREE.DodecahedronGeometry(1.66,0)]
 ];
 // The reflection vector maps the studio's softboxes and dark flags onto the surface.
@@ -28,15 +28,16 @@ const metal=new THREE.ShaderMaterial({
     uniform float hue;
     varying vec3 viewNormal, eye;
     float band(float p,float radius,float feather){
-      return 1.-smoothstep(radius,radius+feather,abs(p));
+      float aa=.5*fwidth(p);
+      return 1.-smoothstep(radius-aa,radius+feather+aa,abs(p));
     }
     void main(){
       vec3 n=normalize(viewNormal),v=normalize(eye);
       vec3 r=reflect(-v,n);
       float rim=1.-abs(dot(n,v));
-      float phi=atan(r.z,r.x);
       float y=r.y+.18*r.x;
-      float film=5.6*rim+1.7*n.y+.52*sin(phi*2.)+hue;
+      // Fade the azimuth term at the poles, where longitude is undefined.
+      float film=5.6*rim+1.7*n.y+1.04*r.x*r.z/(.045+dot(r.xz,r.xz))+hue;
       vec3 iris=.55+.45*cos(film*2.1+vec3(0.,2.4,4.6));
       vec3 col=mix(vec3(.43,.45,.72),vec3(.92,.86,1.),.5+.5*y);
       col*=mix(vec3(.6),vec3(.98),smoothstep(-.95,.4,r.z));
@@ -50,6 +51,9 @@ const metal=new THREE.ShaderMaterial({
       col+=vec3(.82,.92,1.)*pow(max(0.,dot(r,normalize(vec3(-.4,.73,.6)))),35.);
       col+=vec3(.98,.73,.44)*pow(max(0.,dot(r,normalize(vec3(1.,.2,.2)))),22.);
       col=mix(col,vec3(.92,.94,1.),pow(rim,5.));
+      vec3 hot=max(col-.74,0.);
+      col=min(col,.74)+.26*(1.-exp(-hot/.26));
+      col+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.0058388))))-.5)/255.;
       gl_FragColor=vec4(col,1.);
     }
   `
@@ -71,7 +75,7 @@ function layout(){
   camera.position.y=(innerWidth<=850?-.135:-.043)*camera.position.z*.35;
   camera.zoom=zoom;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  renderer.setPixelRatio(Math.min(Math.max(1.5,devicePixelRatio),2,2880/innerWidth,2400/innerHeight));
   renderer.setSize(innerWidth,innerHeight,false);
 }
 function switchMode(name){
@@ -96,6 +100,7 @@ function show(delta){
   reset();
 }
 function dolly(factor){
+  automatic=false;
   zoom=THREE.MathUtils.clamp(zoom*factor,.65,2.4);
   camera.zoom=zoom;
   camera.updateProjectionMatrix();

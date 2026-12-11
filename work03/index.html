@@ -10,8 +10,8 @@
 body{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--paper,#ff4227);color:#130f0e;padding:0 2.3vw}
 header,footer,label,nav,h1{display:flex;justify-content:space-between;align-items:center}
 header{padding:2.2vh 0;border-bottom:2px solid;position:relative}
-h1{gap:.22em;font-size:clamp(22px,2.6vw,54px);letter-spacing:-.075em;font-weight:850}
-h1 small{font:600 .42em DM;align-self:flex-start}
+h1{gap:.22em;font-size:clamp(22px,2.6vw,54px);letter-spacing:-.055em;font-weight:850}
+h1 small{font:600 .42em DM;align-self:flex-start;margin:.23em 0 0 -.28em;letter-spacing:0}
 h1 svg{width:1em;animation:spin 14s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 header p{position:absolute;left:50%;transform:translateX(-50%)}
@@ -21,9 +21,11 @@ footer{border-top:2px solid;padding:3vh 0;gap:4vw}
 label{gap:1.5vw;font-size:15px;font-weight:650}
 input{accent-color:currentColor;cursor:pointer}
 #word{font:700 23px DM;text-transform:uppercase;border:none;background:transparent;border-bottom:1.5px solid;width:8em;border-radius:0;cursor:text}
-input[type=range]{width:15vw;appearance:none;height:2px;background:currentColor}
+input[type=range]{width:15vw;appearance:none;height:36px;margin:0;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
 input::-webkit-slider-thumb{appearance:none;background:currentColor;border-radius:50%;width:22px;height:22px}
-button{border:1.6px solid;border-radius:50%;display:grid;place-items:center;width:38px;height:38px}
+button{border:2px solid;border-radius:50%;display:grid;place-items:center;width:38px;height:38px;transition:transform .16s}
+button:hover{transform:scale(1.08)}
+button:active{transform:scale(.94)}
 button[aria-pressed=true]:before{content:'';width:12px;height:12px;border-radius:50%;background:#15100f}
 nav{gap:9px}
 #motion{background:#130f0e;color:var(--paper,#ff4227);border:0}
@@ -63,34 +65,37 @@ const plate=document.createElement('canvas'),ink=plate.getContext('2d');
 const field=document.querySelector('#word'),slider=document.querySelector('#bend');
 const motion=document.querySelector('#motion');
 let phase=.4, running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rows=3;
 function typeset(){
   const word=field.value.trim().toUpperCase()||'ECHO';
   canvas.ariaLabel=word+' — kinetic print';
   const font='350px Anton, sans-serif';
   ink.font=font;
   const m=ink.measureText(word);
-  const w=Math.ceil(m.actualBoundingBoxRight+m.actualBoundingBoxLeft)+2;
-  const h=Math.ceil(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+2;
+  // Keep one source column per output pixel, even for a single letter.
+  const w=canvas.width,h=Math.ceil(canvas.height/rows*1.12);
   plate.width=w;
   plate.height=h*2;
   ink.font=font;
   for(let i=0;i<2;i++){
+    ink.setTransform((w-2)/(m.actualBoundingBoxRight+m.actualBoundingBoxLeft||1),0,
+      0,(h-2)/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent||1),1,1+i*h);
     ink.fillStyle=i?'#fff7df':'#130f0e';
-    ink.fillText(word,m.actualBoundingBoxLeft+1,m.actualBoundingBoxAscent+1+i*h);
+    ink.fillText(word,m.actualBoundingBoxLeft,m.actualBoundingBoxAscent);
   }
   drawPrint();
 }
 function drawPrint(){
-  const w=canvas.width,h=canvas.height,rows=innerHeight>innerWidth?5:3;
-  const gap=h*.014,base=(h+gap)/rows,amp=slider.value*.00465;
+  const w=canvas.width,h=canvas.height;
+  const gap=h*.014,base=(h+gap)/rows,amp=slider.value*.0039;
   ctx.clearRect(0,0,w,h);
-  for(let i=0;i<w;i+=2){
-    const x=i/w,s=Math.sin(phase+x*6.28)*amp;
+  for(let i=0;i<w;i++){
+    const x=(i+.5)/w,s=Math.sin(phase+x*2*Math.PI)*amp;
     let y=0;
     for(let r=0;r<rows;r++){
       const end=r===rows-1?h+gap:base*(r+1+s*Math.sin(r*2.32+phase*.55+x*1.9+.6));
       const tint=r===(rows-1)/2?plate.height/2:0;
-      ctx.drawImage(plate,x*plate.width,tint,2*plate.width/w,plate.height/2,i,y,2,Math.max(1,end-y-gap));
+      ctx.drawImage(plate,i,tint,1,plate.height/2,i,y,1,Math.max(1,end-y-gap));
       y=end;
     }
   }
@@ -99,16 +104,23 @@ function resize(){
   const scale=Math.min(2,devicePixelRatio);
   canvas.width=Math.round(canvas.clientWidth*scale);
   canvas.height=Math.round(canvas.clientHeight*scale);
-  drawPrint();
+  rows=innerHeight>innerWidth?5:3;
+  typeset();
 }
 function update(){
   motion.ariaLabel=running?'Pause motion':'Play motion';
   motion.innerHTML='<svg width="15" viewBox="0 0 16 16" fill="currentColor"><path d="'+(running?'M3 2h3v12H3ZM10 2h3v12h-3Z':'M3 1L15 8L3 15Z')+'"/></svg>';
   document.querySelector('h1 svg').style.animationPlayState=running?'running':'paused';
 }
-let previous=0;
+let previous=0,offset=0,target=0;
 function tick(t){
-  if(running){phase+=Math.min(80,t-previous)*.0013;drawPrint()}
+  if(running){
+    const dt=Math.min(80,t-previous);
+    const delta=(target-offset)*(1-Math.exp(-dt/65));
+    offset+=delta;
+    phase+=dt*.0013+delta;
+    drawPrint();
+  }
   previous=t;
   requestAnimationFrame(tick);
 }
@@ -119,9 +131,15 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 motion.onclick=()=>{running=!running;update()};
 field.oninput=typeset;
 slider.oninput=drawPrint;
-canvas.onpointermove=e=>{phase=6.28*e.clientX/innerWidth;drawPrint()};
-addEventListener('resize',resize);
-function start(){typeset();resize();update();requestAnimationFrame(tick)}
-document.fonts.load('350px Anton').then(start,start);
+canvas.onpointermove=e=>{
+  target=2*Math.PI*(e.clientX/innerWidth-.5);
+  if(!running){phase+=target-offset;offset=target;drawPrint()}
+};
+function start(){
+  resize();update();
+  new ResizeObserver(resize).observe(canvas);
+  requestAnimationFrame(tick);
+}
+document.fonts.load('350px Anton').then(()=>document.fonts.ready).then(start,start);
 </script>
 </html>

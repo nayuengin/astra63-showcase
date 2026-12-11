@@ -66,6 +66,7 @@ function texture(unit,data,repeat=false) {
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
     gl.texParameteri(gl.TEXTURE_2D,p,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,data);
   gl.generateMipmap(gl.TEXTURE_2D);
 }
@@ -86,9 +87,9 @@ function weather() {
     }
   }
   for(let i=0;i<f.length;i++){
-    const k=i*4;
+    const k=i*4, x=i%n, row=i-x;
     img.data[k]=128+f[i]*255;
-    img.data[k+1]=128+(f[(i+1)%f.length]-f[(i+f.length-1)%f.length])*2300;
+    img.data[k+1]=128+(f[row+(x+1)%n]-f[row+(x+n-1)%n])*2300;
     img.data[k+2]=128+(f[(i+n)%f.length]-f[(i+f.length-n)%f.length])*2300;
     img.data[k+3]=random()*256;
   }
@@ -307,7 +308,7 @@ vec3 grade(vec3 rgb){
   float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.0058388))+fract(time*27.1)));
   vec2 v=(gl_FragCoord.xy/size-.5)*vec2(1.28,1.);
   float edge=1.-.52*dot(v,v);
-  return (rgb*edge+(grain-.5)*.026)*fade;
+  return (rgb*edge+(grain-.5)*.013)*fade;
 }
 vec4 vessel(vec2 p){
   vec2 a=rot(-pose.w)*(p-pose.xy)/pose.z;
@@ -315,10 +316,10 @@ vec4 vessel(vec2 p){
   float pennant=smoothstep(590.,640.,-a.y)*smoothstep(-58.,20.,a.x);
   a.y+=(3.+2.*storm)*sin(a.x*.089-time*7.)*pennant;
   a.x+=smoothstep(130.,330.,-a.y)*sin(a.y*.047-time*2.8)*(.55+storm);
-  float level=log2(3200./(size.x*crop.x*pose.z));
+  float level=log2(3200./(size.x*crop.x*pose.z))-.32;
   vec4 base=textureLod(paint,(a+vec2(480,710))/vec2(960,800),level);
   float canvas=base.g;
-  vec3 night=mix(vec3(.009,.018,.031),vec3(.2,.33,.4),canvas*canvas);
+  vec3 night=mix(vec3(.009,.018,.031),vec3(.24,.38,.46),canvas*canvas);
   night+=vec3(.61,.87,1.)*(.072+canvas*.96)*flash;
   float rim=smoothstep(0.,.8,base.r-base.b);
   vec3 warm=base.rgb*vec3(.9,.745,.55)*(.76+.25*rise)+vec3(.038,.027,.063);
@@ -384,8 +385,11 @@ void main(){
   // Two wind speeds and a changing perspective near the horizon.
   vec2 uv=vec2((p.x-800.)/(1230.+el*2.6),-log(1.+el*.006)*.49);
   uv.x+=time*.008;
-  vec2 curl=texture(field,uv*.89+vec2(.27,-time*.002)).rg;
-  vec2 q=uv+curl.xx*vec2(.177,.13);
+  // Smooth the displacement before it magnifies small steps in cloud density.
+  vec2 wind=uv*.89+vec2(.27,-time*.002);
+  vec2 tap=vec2(.00064,.00032);
+  float curl=.25*(noise(wind+tap)+noise(wind-tap)+noise(wind+vec2(-tap.y,tap.x))+noise(wind+vec2(tap.y,-tap.x)));
+  vec2 q=uv+curl*vec2(.177,.13);
   float bulk=noise(q)+.35*noise(q*2.52-vec2(time*.012,.18))-.18;
   float wisps=noise(q*5.5+vec2(time*.006,0.));
   float f=bulk+.16*(wisps-.5);
@@ -405,7 +409,7 @@ void main(){
   cloud=mix(cloud,shade,dawn)+moon*vec3(.32,.45,.5)*relief;
   col=mix(col,cloud,density*smoothstep(1.,50.,el));
   // Low, torn scud drifting in front of the cloud shelf.
-  float mist=noise(vec2(p.x*.00098+time*.004,el*.0043)+.12*curl.xx);
+  float mist=noise(vec2(p.x*.00098+time*.004,el*.0043)+.12*curl);
   float low=smoothstep(.55,.82,mist+.11*wisps)*exp(-el*.008);
   col=mix(col,mix(vec3(.028,.072,.11)+electric*.3,vec3(.94,.48,.248),dawn),low*.82);
   vec2 ray=delta/max(1.,r);
@@ -413,11 +417,14 @@ void main(){
   col+=vec3(1.,.69,.31)*rise*(.35+max(0.,rays-.46)*.74)*exp(-r*.005);
   col+=vec3(1.,.86,.54)*rise*(1.-smoothstep(33.,36.,r)+.65*exp(-abs(r-32.)*.054));
   col+=mix(vec3(.054,.121,.15),vec3(.4,.205,.106),dawn)*exp(-el*.019);
+  vec3 glare=max(col-.88,0.);
+  col=mix(min(col,.88)+glare/(1.+glare*8.),col,dawn);
   if(flash>.015){
     vec4 boltInk=texture(skyArt,(p+vec2(0.,545.-horizon))/vec2(1600.,800.));
     col=mix(col,boltInk.rgb,boltInk.a*min(1.,flash*1.75));
   }
-  color=vec4(grade(col),1.);
+  vec3 fog=mix(vec3(.096,.192,.239)+.45*flash*vec3(.66,.86,1.),vec3(1.1,.606,.298),dawn);
+  color=vec4(grade(mix(fog,col,smoothstep(-8.,16.,horizon-p.y))),1.);
 }`);
 
 const ship=program(`
@@ -520,7 +527,7 @@ void main(){
   col=mix(col,spindrift,clamp(white,0.,1.));
   float haze=1.-exp(-max(0.,world.z-30.)*.0038);
   vec3 fog=mix(vec3(.096,.192,.239)+.45*flash*vec3(.66,.86,1.),vec3(1.1,.606,.298),dawn);
-  col=mix(col,fog,haze*.86);
+  col=mix(col,fog,haze*mix(.86,1.,smoothstep(650.,1550.,d)));
   color=vec4(grade(col),1.);
 }`);
 
@@ -662,7 +669,7 @@ function particles(frame){
   for(let i=0;i<2250*rain*wet;i++){
     const [u,v,q,s]=stars[i], z=.22+q*q;
     const speed=z*(1110+s*490);
-    const px=(u*1790-t%60*speed*.64+100*1790)%1790-95;
+    const px=((u*1790-t*speed*.64)%1790+1790)%1790-95;
     const py=(v*990+t*speed)%990-95;
     dot(px,py,z*.91+.43,6+z*29*wet,.54,.75,.94,(.057+flash*.12+.078*q)*rain*wet);
   }
@@ -670,7 +677,7 @@ function particles(frame){
   if(gold>0)for(let i=0;i<160;i++){
     const [u,v,q,s]=stars[2930+i];
     const z=.19+q*q;
-    const px=u*1760-70+sin(t*.71+q*47)*z*42-24*z*(t%11);
+    const px=((u*1760-24*z*t)%1760+1760)%1760-70+sin(t*.71+q*47)*z*42;
     const life=(v+t*(.053+.11*z))%1;
     const py=760-life*770+21*sin(t*.61+s*21);
     const pulse=sin(life*PI)**2*(.65+.35*sin(t*2.3+u*26));
@@ -755,7 +762,7 @@ function renderAt(seconds){
   gl.depthMask(true);
 }
 function resize(){
-  const ratio=Math.min(devicePixelRatio,1920/innerWidth,1350/innerHeight);
+  const ratio=Math.min(devicePixelRatio,2560/innerWidth,1920/innerHeight);
   screenCanvas.width=innerWidth*ratio;
   screenCanvas.height=innerHeight*ratio;
   gl.viewport(0,0,screenCanvas.width,screenCanvas.height);
