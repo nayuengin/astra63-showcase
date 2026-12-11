@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alloy — A study in reflection</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+body{height:100dvh;overflow:hidden;color:#201f39;background:linear-gradient(165deg,#c3c4ed,#ecebff 57%,#d8d7fa 80%,#b6b6d8);--p:clamp(22px,3.6vw,76px)}
+canvas{touch-action:none;cursor:grab;position:absolute;width:100%;height:100%}
+canvas:active{cursor:grabbing}
+header,footer{pointer-events:none;position:absolute;inset:calc(var(--p)*.75) var(--p) auto;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:clamp(35px,4vw,90px);display:flex;align-items:center;letter-spacing:-.075em;font-weight:550;gap:.24em}
+h1 svg{width:.95em}
+a,button{pointer-events:auto}
+footer{top:auto;bottom:var(--p);align-items:flex-end}
+h2{font-weight:450;font-size:clamp(32px,3.6vw,76px);letter-spacing:-.06em;line-height:1.1}
+p{margin-bottom:.65em}
+aside,nav{display:flex;gap:8px}
+button{border:1px solid #302a544f;border-radius:99px;min-width:50px;height:50px;display:inline-flex;justify-content:center;align-items:center;gap:9px;font-weight:550;font-size:15px}
+button svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.55}
+button[aria-pressed=true],button:hover{color:#fff;background:#201f39}
+nav{position:absolute;left:50%;transform:translateX(-50%)}
+nav button[data-mode]{padding:0 21px}
+@media(max-width:850px){
+ footer{display:grid;grid-template-columns:1fr auto;row-gap:3vh;bottom:4vh}
+ nav{position:static;transform:none;grid-column:span 2;grid-row:2;justify-content:center}
+ h2{font-size:30px}
+ p{font-size:11px}
+ button{height:44px;min-width:44px}
+ nav button[data-mode]{padding:0 14px}
+}
+</style>
+<canvas aria-label="A polished metallic sculpture. Drag to rotate or move. Pinch or scroll to zoom."></canvas>
+<header><h1><svg viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="4.5"><g transform="rotate(-27,30,25)"><ellipse cx="30" cy="25" rx="27" ry="15"/><ellipse cx="30" cy="25" rx="27" ry="15" transform="rotate(60,30,25)"/><ellipse cx="30" cy="25" rx="27" ry="15" transform="rotate(120,30,25)"/></g></svg>Alloy</h1><a class="mono back" href="../index.html">Index</a></header>
+<footer>
+<article aria-live="polite"><p class="mono">Object 01 / 03</p><h2>Trefoil</h2></article>
+<nav aria-label="View controls">
+<button data-mode="rotate" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 6C-3 8-1 20 13 19S25 6 12 6L16 2M12 6l4 4"/></svg>Rotate</button>
+<button data-mode="move" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M8 6l4-4 4 4M6 8l-4 4 4 4M18 8l4 4-4 4M8 18l4 4 4-4"/></svg>Move</button>
+<button id="reset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 3v8h8"/></svg></button>
+</nav>
+<aside>
+<button aria-label="Previous object"><svg viewBox="0 0 24 24"><path d="M2 12h20M11 3l-9 9 9 9"/></svg></button>
+<button aria-label="Next object"><svg viewBox="0 0 24 24"><path d="M2 12h20M13 3l9 9-9 9"/></svg></button>
+</aside>
+</footer>
+<script src="three.min.js"></script>
+<script src="alloy.js"></script>
+</html>
