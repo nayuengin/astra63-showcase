@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bunny Dash — Meadow arcade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+@font-face{font-family:Pixel;src:url(../assets/press-start-2p.woff2)}
+body{--ink:#382339;background:#83d8ff;color:var(--ink);font:clamp(10px,1vw,18px)/1.4 Pixel,monospace;overflow:hidden;height:100dvh;user-select:none}
+canvas{position:absolute;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+header{position:fixed;top:4vh;left:4vw;right:4vw;display:flex;align-items:center;justify-content:space-between}
+header span{color:#fff9e1;text-shadow:0 3px var(--ink),3px 0 var(--ink),0 -3px var(--ink),-3px 0 var(--ink);margin-left:1em}
+section{position:fixed;top:15%;width:100%;text-align:center;pointer-events:none}
+h1{font:clamp(24px,min(11.9vw,10vh),150px)/1.09 Pixel,monospace;letter-spacing:-.04em;transform:rotate(-4deg);color:#fffce7;text-shadow:0 .12em #df7356,0 .19em var(--ink);-webkit-text-stroke:.12em var(--ink);paint-order:stroke fill}
+h1 span{display:block;color:#ffda47}
+#action{pointer-events:auto;margin-top:6.5vh;background:#ffe660;color:var(--ink);padding:1.13em 1.6em .96em;font-size:clamp(12px,1.3vw,24px);box-shadow:inset 0 -5px #ffae32,inset 0 5px #fff6ab,0 0 0 4px var(--ink),0 6px 0 4px var(--ink)}
+#action:hover{transform:translateY(-3px)}
+#action:active{transform:translateY(3px)}
+footer{position:fixed;bottom:6.5vh;width:100%;text-align:center;color:#fff9ec;text-shadow:0 3px var(--ink);font-size:clamp(10px,1vw,20px);pointer-events:none;line-height:1.8}
+@media(orientation:portrait){section{top:21%}header{font-size:9px}footer{padding:0 10vw}h1{font-size:min(14vw,9vh)}}
+@media(max-height:480px){section{top:12%}#action{margin-top:5vh;font-size:10px}footer{bottom:3vh}}
+</style>
+<canvas aria-label="A white rabbit runs through a meadow. Jump over hedgehogs and pick up carrots."></canvas>
+<header><a class="back" href="../index.html">INDEX</a><div>BEST<span id="best">0000</span></div><div>SCORE<span id="score">0000</span></div></header>
+<section><h1>BUNNY<span>DASH</span></h1><button id="action">▶ START</button></section>
+<footer>TAP OR SPACE TO JUMP</footer>
+<script src="dash.js"></script>
+</html>
