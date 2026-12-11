@@ -41,6 +41,15 @@ const checks = {
     await page.getByRole('button',{name:'List'}).click();
     await snap('-list');
     await page.getByRole('button',{name:'Grid'}).click();
+    await page.getByRole('button',{name:'Play reel'}).click();
+    await page.waitForFunction(()=>document.querySelector('video').currentTime>.15);
+    assert.ok(await page.evaluate(()=>{
+      const v=document.querySelector('video');
+      return v.muted&&v.videoWidth===1920&&v.videoHeight===1080&&Math.abs(v.duration-60)<.05;
+    }));
+    await snap('-reel');
+    await page.getByRole('button',{name:'Close'}).click();
+    await page.waitForFunction(()=>document.querySelector('video').paused);
   },
 
   async 8(page,mobile,snap){
