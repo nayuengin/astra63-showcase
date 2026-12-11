@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronoflora — A botanical clock</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/base.css">
+<style>
+body{--paper:#f3f2dc;--ink:#144739;--p:clamp(22px,3.7vw,76px);min-height:100dvh;overflow:hidden;background:var(--paper);color:var(--ink);font-family:Bodoni,serif}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#fff5,transparent 70%),radial-gradient(#96785322 .7px,transparent .8px) 0 0/3px 3px;mix-blend-mode:multiply}
+header,footer{display:flex;align-items:center;justify-content:space-between;position:fixed;inset:var(--p) var(--p) auto}
+header{align-items:flex-start;z-index:1}
+h1{font-weight:400;font-size:clamp(30px,3.4vw,68px);line-height:1.08;letter-spacing:-.07em}
+h1 i{font-weight:400}
+footer{top:auto;bottom:var(--p);align-items:flex-end}
+main{position:absolute;inset:0;display:grid;place-items:center}
+canvas{width:min(86vw,91dvh);height:auto;aspect-ratio:1}
+time{font:400 clamp(36px,3.8vw,80px)/1.4 DM;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:14px;justify-content:end;margin-top:22px;padding-right:5px}
+button{width:30px;height:30px;border-radius:50%;background:var(--swatch)}
+button[aria-pressed=true]{outline:1px solid;outline-offset:4px}
+select{background:transparent;border:0;border-radius:0;font:inherit;letter-spacing:inherit;padding:.65em .1em;border-bottom:1px solid}
+@media(max-aspect-ratio:5/4){
+ canvas{width:min(97vw,71dvh)}
+ main{bottom:6vh}
+}
+@media(max-width:700px){
+ header{top:5vh}
+ footer{bottom:6vh;flex-wrap:wrap;row-gap:3vh}
+ footer article{width:100%;text-align:center}
+ footer>div{width:100%;display:flex;align-items:center;justify-content:space-between}
+ nav{margin:0}
+ canvas{width:min(99vw,58dvh)}
+ main{bottom:9vh}
+}
+</style>
+<header><h1>Chrono<i>flora</i></h1><a class="back mono" href="../index.html">Index</a></header>
+<main><canvas role="img" aria-label="Analog clock composed of twelve petals and sixty stamens"></canvas></main>
+<footer>
+<article><time></time><p class="mono"></p></article>
+<div>
+<label class="mono">
+<select aria-label="Time zone">
+<option value="">Local time</option>
+<option value="Asia/Tokyo">Tokyo</option>
+<option value="Europe/Paris">Paris</option>
+<option value="America/New_York">New York</option>
+<option value="Asia/Kolkata">Kolkata</option>
+<option value="Australia/Sydney">Sydney</option>
+<option value="UTC">UTC</option>
+</select>
+</label>
+<nav aria-label="Ink">
+<button aria-label="Juniper" style="--swatch:#144739"></button>
+<button aria-label="Iris" style="--swatch:#4e348d"></button>
+<button aria-label="Poppy" style="--swatch:#a3222c"></button>
+</nav>
+</div>
+</footer>
+<script src="clock.js"></script>
+</html>
